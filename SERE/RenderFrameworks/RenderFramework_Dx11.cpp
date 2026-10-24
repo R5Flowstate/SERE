@@ -144,8 +144,10 @@ void RenderFramework_Dx11::CleanupDeviceD3D()
 
 void RenderFramework_Dx11::CreateRenderTarget()
 {
-    ID3D11Texture2D* pBackBuffer;
-    g_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&pBackBuffer));
+    // A failed ResizeBuffers (a minimised window resizes to 0x0) leaves no back buffer to take.
+    ID3D11Texture2D* pBackBuffer = nullptr;
+    if (FAILED(g_pSwapChain->GetBuffer(0, IID_PPV_ARGS(&pBackBuffer))) || !pBackBuffer)
+        return;
     g_pd3dDevice->CreateRenderTargetView(pBackBuffer, nullptr, &g_mainRenderTargetView);
     pBackBuffer->Release();
 }
@@ -177,12 +179,16 @@ bool RenderFramework_Dx11::ImGuiStartFrame() {
 		g_WinResizeHeight = 0;
         CreateRenderTarget();
     }
-    return true;
+    if (!g_mainRenderTargetView)
+        CreateRenderTarget();
+    return g_mainRenderTargetView != nullptr;
 }
 
 void RenderFramework_Dx11::ImGuiEndFrame() {
     const ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
     const float clear_color_with_alpha[4] = { clear_color.x * clear_color.w, clear_color.y * clear_color.w, clear_color.z * clear_color.w, clear_color.w };
+    if (!g_mainRenderTargetView)
+        return;
     g_pd3dDeviceContext->OMSetRenderTargets(1, &g_mainRenderTargetView, nullptr);
     g_pd3dDeviceContext->ClearRenderTargetView(g_mainRenderTargetView, clear_color_with_alpha);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
