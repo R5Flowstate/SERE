@@ -269,7 +269,15 @@ namespace
 			}
 			// A bridge caller assembles and ships the pak itself; per-graph deploy is opt-in.
 			bool deploy = params.IsObject() && params.HasMember("deploy") && params["deploy"].IsBool() && params["deploy"].GetBool();
-			std::string message = g_ctx.editor->ExportToPath(path, deploy);
+			std::string targetName = str("target");
+			RuiTarget_t target{};
+			const RuiTarget_t* pTarget = nullptr;
+			if (!targetName.empty()) {
+				if (!RuiTarget_Parse(targetName, target))
+					return Fail("export target must be s21 or s30");
+				pTarget = &target;
+			}
+			std::string message = g_ctx.editor->ExportToPath(path, deploy, pTarget);
 			return OkRaw("\"message\":" + JsonEscape(message));
 		}
 
@@ -307,6 +315,7 @@ namespace
 			return OkRaw("\"gamePath\":" + JsonEscape(g_ctx.settings->GetTitanfall2Path()) +
 				",\"repakExe\":" + JsonEscape(g_ctx.settings->GetRepakExePath()) +
 				",\"autoDeploy\":" + std::string(g_ctx.settings->GetAutoDeploy() ? "true" : "false") +
+				",\"target\":\"" + std::string(RuiTarget_Name(g_ctx.settings->GetTarget())) + "\"" +
 				",\"width\":" + std::to_string(size.width) +
 				",\"height\":" + std::to_string(size.height));
 		}

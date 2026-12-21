@@ -1,10 +1,16 @@
 # SERE — agent notes
 
-Human overview: `README.md`. Editor walkthrough: `docs/SERE_GUIDE.md`.
+Human overview: `README.md`.
 
-Target is **S21**: `packageVersion=2`, **`ruiVersion=42`**, widget sizes
-`[28,50,30,30,48,14]`. Exported `RuiFunctions_t` is the S21 native UI_* table,
-48 slots / `0x180` bytes.
+Export target is **S21** or **S30** (Settings > Export for). Both stamp
+`packageVersion=2` and **`ruiVersion=42`**, widget sizes `[28,50,30,30,48,14]`.
+
+- **S21**: exported `RuiFunctions_t` is the S21 native UI_* table, 48 slots /
+  `0x180` bytes; `RuiGlobals` has `nxMode` at `0x108`.
+- **S30**: `RuiFunctions_t` adds `AssetStateBelow2` / `AssetHandleOp` after
+  `LoadAsset` (UiFontNameHash `0x100`, HashString `0x150`, GetLocString0
+  `0x158`, `0x190` bytes); `RuiGlobals` adds `field_108` and moves `nxMode` to
+  `0x10C`.
 
 ## Build
 
@@ -128,16 +134,16 @@ into a brighter band instead of hiding the seam. Seam count is the defect.
 
 Shape it from a painted mask rather than by hand:
 
-1. Paint a mask at the element size — solid colour where blur belongs.
-2. `tools/mask_to_rects.py <mask.png> --exact` → a rect list.
+1. Paint a mask at the element size - solid colour where blur belongs.
+2. Scan the mask into rects: one rect per maximal run of identical row-spans
+   (pixel-exact), or a greedy maximal-rect approximation for fewer quads.
 3. One blur widget per rect: `Transform 2` with `Val_0` = normalised centre,
    `Val_3` = `(0.5, 0.5)`, `Size` = `(w, 0, 0, h)`; material widget with
    `Main Asset = Screen Blur`. Art over the top on a higher layer.
 
-`--exact` is one rect per maximal run of identical row-spans (pixel-exact);
-`--coverage`/`--max` give a greedy maximal-rect approximation with far fewer
-quads. Always read the reported **coverage and spill** — spill is the failure
-that shows.
+One rect per maximal run of identical row-spans is pixel-exact; a greedy
+maximal-rect approximation gives far fewer quads. Always check the resulting
+coverage and spill - spill is the failure that shows.
 
 If you do overlap quads, gate the growth on the pixels beyond the edge being
 **`.all()`** inside the mask, never `.any()` — `.any()` grows a whole edge for one
@@ -180,8 +186,7 @@ screen-aligned plane topology.
 ## Graphs and the control bridge
 
 SERE serves a JSON-RPC bridge on loopback (`health`, `graph.get/set/load/save`,
-`args.set/get`, `preview.png`, `assets.find`, `settings.get`, `export`), with
-an MCP wrapper in `mcp/`.
+`args.set/get`, `preview.png`, `assets.find`, `settings.get`, `export`).
 
 The graph JSON round-trips, and **carries its own canvas size** as
 `RuiWidth`/`RuiHeight`. The element size is baked into the asset, so a

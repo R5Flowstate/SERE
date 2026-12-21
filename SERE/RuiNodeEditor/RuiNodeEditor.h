@@ -65,7 +65,7 @@ public:
 	bool DeserializeFromString(const std::string& json, std::string& error);
 	bool LoadFromPath(const fs::path& path, std::string& error);
 	void SaveToPath(const fs::path& path);
-	std::string ExportToPath(const fs::path& path, bool deploy);
+	std::string ExportToPath(const fs::path& path, bool deploy, const RuiTarget_t* targetOverride = nullptr);
 	std::string CurrentFilePath() const { return m_currentFilePath; }
 	size_t NodeCount() { return mINF.getNodesCount(); }
 

@@ -14,6 +14,7 @@ struct RuiExportPrototype;
 #include "RuiNodeEditor/Mapping.h"
 #include "RuiRendering/RenderManager.h"
 #include "RuiNodeEditor/RuiBaseNode.h"
+#include "RuiNodeEditor/RuiTarget.h"
 
 template<typename T>
 struct ExportElement {
@@ -171,6 +172,7 @@ struct RuiExportPrototype {
 
 
 	std::string name;
+	RuiTarget_t target = RuiTarget_t::S21;
 	Vector2 size;
 	std::map<std::string, VariableType> arguments;
 	std::map<std::string, VariableType> varsInDataStruct;

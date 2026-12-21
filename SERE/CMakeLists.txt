@@ -49,6 +49,7 @@ add_executable (SERE
 	"ThirdParty/DDSTextureLoader11.cpp"
 	"RuiNodeEditor/RuiBaseNode.cpp"
 	"RuiNodeEditor/RuiExportPrototype.cpp"
+	"RuiNodeEditor/RuiTarget.cpp"
 	"Nodes/ConditionalNodes.cpp"
 
 	"Bridge/ControlServer.cpp"

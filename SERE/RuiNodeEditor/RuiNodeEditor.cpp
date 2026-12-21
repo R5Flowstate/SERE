@@ -316,6 +316,8 @@ void NodeEditor::Export() {
 	fs::path path (nfdPath.get());
 	std::string name = path.filename().replace_extension("").string();
 	RuiExportPrototype proto(render,name);
+	if (settings)
+		proto.target = settings->GetTarget();
 	NFD::Guard nfdGuard;
 	try {
 		proto.Generate(mINF.getNodes(),render);
@@ -369,15 +371,19 @@ void NodeEditor::SaveToPath(const fs::path& path) {
 	m_dirty = false;
 }
 
-std::string NodeEditor::ExportToPath(const fs::path& path, bool deploy) {
+std::string NodeEditor::ExportToPath(const fs::path& path, bool deploy, const RuiTarget_t* targetOverride) {
 	std::string name = fs::path(path).filename().replace_extension("").string();
 	RuiExportPrototype proto(render, name);
+	if (targetOverride)
+		proto.target = *targetOverride;
+	else if (settings)
+		proto.target = settings->GetTarget();
 	proto.Generate(mINF.getNodes(), render);
 	proto.WriteToFile(path);
 
 	fs::path cppPath = path;
 	cppPath.replace_extension("cpp");
-	std::string message = "Exported: " + path.string() + " | " + cppPath.string();
+	std::string message = std::string("Exported (") + RuiTarget_Name(proto.target) + "): " + path.string() + " | " + cppPath.string();
 
 	if (deploy && settings && settings->GetAutoDeploy()) {
 		BuildAndDeploy(path.parent_path(), name);

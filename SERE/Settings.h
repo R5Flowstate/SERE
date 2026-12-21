@@ -7,6 +7,7 @@
 #include "ThirdParty/rapidjson/prettywriter.h"
 #include "ThirdParty/rapidjson/ostreamwrapper.h"
 #include "ThirdParty/rapidjson/istreamwrapper.h"
+#include "RuiNodeEditor/RuiTarget.h"
 
 class Settings {
 	struct RuiSize_t {
@@ -22,6 +23,7 @@ private:
 	std::string titanfall2Path;
 	std::string repakExePath;
 	bool autoDeploy = true;
+	RuiTarget_t target = RuiTarget_t::S21;
 
 	int ruiWidth;
 	int ruiHeight;
@@ -40,6 +42,9 @@ public:
 	}
 	bool GetAutoDeploy() {
 		return autoDeploy;
+	}
+	RuiTarget_t GetTarget() {
+		return target;
 	}
 	bool HasChanged() {
 		bool ret = changed;
@@ -89,6 +94,11 @@ public:
 
 		ImGui::Checkbox("Auto create and deploy RPak on export", &autoDeploy);
 
+		ImGui::SeparatorText("Target game");
+		int targetIdx = target == RuiTarget_t::S30 ? 1 : 0;
+		if (ImGui::Combo("Export for", &targetIdx, "S21\0S30\0"))
+			target = targetIdx == 1 ? RuiTarget_t::S30 : RuiTarget_t::S21;
+
 		ImGui::SeparatorText("Rui Size");
 
 		ImGui::InputInt("Width", &ruiWidth, 1, 50);
@@ -131,6 +141,8 @@ public:
 		if (root.HasMember("AutoDeploy") && root["AutoDeploy"].IsBool()) {
 			autoDeploy = root["AutoDeploy"].GetBool();
 		}
+		if (root.HasMember("Target") && root["Target"].IsString())
+			RuiTarget_Parse(root["Target"].GetString(), target);
 		file.close();
 	}
 
@@ -155,6 +167,9 @@ public:
 
 		writer.Key("AutoDeploy");
 		writer.Bool(autoDeploy);
+
+		writer.Key("Target");
+		writer.String(RuiTarget_Name(target));
 
 		writer.EndObject();
 
